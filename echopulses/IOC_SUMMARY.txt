@@ -1,0 +1,120 @@
+================================================================
+EchoPulses CTF - Indicators of Compromise (IOCs) Summary
+================================================================
+
+ATTACKER INFORMATION
+--------------------
+IP Address: 45.67.123.4
+Session ID: ASP.NET_SessionId=uctv2pdgyy2h32h15esn4x3t
+Attack Date: 2025-09-26 15:28:41 - 15:43:21 UTC
+
+COMPROMISED SYSTEM
+------------------
+Hostname: WEBServer
+Domain: coreaxis.corp
+User Account: COREAXIS\websvc
+External IP: 192.168.216.173/24
+Internal IP: 172.16.0.11/16
+MAC Address: 00-0C-29-F9-B9-C9 (eth0), 00-0C-29-F9-B9-D3 (eth1)
+
+VULNERABILITY
+-------------
+Type: Unrestricted File Upload
+Location: /NotificationPortal/Send.aspx
+Impact: Remote Code Execution
+
+MALICIOUS FILES
+---------------
+1. /NotificationPortal/Uploads/401.aspx - ASP.NET Webshell
+2. C:\ProgramData\dns.txt - Base64-encoded malware
+3. C:\ProgramData\dns.exe - Windows PE executable (malware)
+4. C:\ProgramData\flag1.txt - Test file
+
+WEBSHELL DETAILS
+----------------
+Path: /NotificationPortal/Uploads/401.aspx
+Auth Parameter: "auth" (XOR key: "zxc!")
+Data Parameter: "data" (XOR key: "zxc!")
+Response Encoding: XOR ("5eCuR3") + Byte Reversal + Base64
+Hardcoded Token: WTghY1AyenE= (decoded: Y8!cP2zq)
+
+COMMANDS EXECUTED (198 total)
+------------------------------
+1. whoami /all
+2. echo flag{found_command1_ > flag1.txt
+3. echo flag{found_command1_ > C:\ProgramData\flag1.txt
+4. ipconfig /all
+5. net group "domain computers" /domain
+6. net group "domain admins" /domain
+7. nltest /dclist:coreaxis.corp
+8. ping -n 1 core-dc.coreaxis.corp
+9-197. set /p=<base64_data> <nul >> C:\programdata\dns.txt (189 times)
+198. certutil -decode C:\programdata\dns.txt C:\programdata\dns.exe & C:\programdata\dns.exe
+
+RECONNAISSANCE FINDINGS
+-----------------------
+Domain Controller: CORE-DC.coreaxis.corp (172.16.0.3)
+Domain Admins: Administrator, john.it
+Domain Computers: DEV01$, FILES01$, FIN01$, FIN02$, HR01$, IT01$,
+                  SQLSERVER$, WEBSERVER$, WEBSERVER-TEST$
+
+ATTACK FLOW
+-----------
+1. Register account on web application
+2. Login to application
+3. Upload decoy JPEG file (osos.jpg) - successful
+4. Upload ASP.NET webshell (401.aspx) - successful
+5. Execute commands via webshell:
+   - System reconnaissance (whoami, ipconfig)
+   - Domain enumeration (net group, nltest)
+   - Network discovery (ping DC)
+   - Deploy malware via base64 transfer
+6. Execute malware with certutil decode + execution
+
+CRITICAL INDICATORS FOR HUNTING
+--------------------------------
+- Network traffic to/from 45.67.123.4
+- HTTP POST requests to */Uploads/*.aspx files
+- Files named: 401.aspx, dns.txt, dns.exe
+- Certutil.exe execution with -decode parameter
+- Multiple "set /p=" commands writing to .txt files
+- Session ID: uctv2pdgyy2h32h15esn4x3t
+- XOR-encrypted HTTP parameters in POST requests
+
+MITRE ATT&CK TECHNIQUES
+-----------------------
+T1190 - Exploit Public-Facing Application
+T1505.003 - Web Shell
+T1059 - Command and Scripting Interpreter
+T1027 - Obfuscated Files or Information
+T1082 - System Information Discovery
+T1016 - System Network Configuration Discovery
+T1482 - Domain Trust Discovery
+T1018 - Remote System Discovery
+
+RECOMMENDED ACTIONS
+-------------------
+[IMMEDIATE]
+1. Isolate WEBServer (192.168.216.173) from network
+2. Block IP: 45.67.123.4 at firewall
+3. Reset passwords: websvc, Administrator, john.it
+4. Remove files: 401.aspx, dns.txt, dns.exe, flag1.txt
+5. Forensic image WEBServer
+
+[SHORT-TERM]
+6. Patch file upload vulnerability
+7. Review all files in /NotificationPortal/Uploads/
+8. Check other systems for same webshell
+9. Review IIS/Application logs for session uctv2pdgyy2h32h15esn4x3t
+
+[LONG-TERM]
+10. Implement WAF with file upload inspection
+11. Network segmentation (DMZ isolation)
+12. FIM on web directories
+13. Monitor certutil.exe usage
+14. Code review NotificationPortal application
+
+================================================================
+Generated: 2025-10-05
+Source: WebServer.pcap (1962 packets, 850 KB)
+================================================================

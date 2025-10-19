@@ -1,0 +1,19 @@
+UTOPIA Smart City CTF Challenge - SOLVED!
+
+FLAG: flag{dc1b9d6983dbcef2}
+
+Solution Summary:
+==================
+1. Logged in as guest user (credentials: guest/guest)
+2. Discovered SQL injection vulnerability in add-property.php (title field not sanitized)
+3. Found that delete-property.php shows property title and address without admin restrictions
+4. Used multi-row VALUES injection to extract admin password from database:
+   Payload: T'),('d',(SELECT password FROM users WHERE username='admin' LIMIT 1),1000,'apartment',1,1,500,'a','c','ADMINPW')--
+5. Extracted admin password: 997d7eee3143779e56bc1eaf12ee53ef
+6. Logged in as admin with the extracted password
+7. Accessed dashboard to retrieve the flag
+
+Key Vulnerabilities:
+- SQL Injection in add_property() function (title parameter not escaped)
+- Information disclosure in delete-property.php (shows data without proper authorization checks)
+- Plaintext password storage in database

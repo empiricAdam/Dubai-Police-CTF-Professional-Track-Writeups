@@ -1,0 +1,52 @@
+================================================================
+                    ECHOPULSES CTF - FLAG FOUND
+================================================================
+
+FLAG: flag{found_command1_beacon_i9akj}
+
+================================================================
+                        FLAG BREAKDOWN
+================================================================
+
+Part 1: "flag{found_command1_"
+Source: Webshell command execution (Frame 416/423)
+Command: echo flag{found_command1_ > C:\ProgramData\flag1.txt
+Method: Direct command injection via webshell
+
+Part 2: "beacon_i9akj}"
+Source: Embedded in dns.exe malware
+Location: .flag PE section at offset 0x46600
+Format: Base64 encoded (YmVhY29uX2k5YWtqfQ==)
+Method: Extracted from deployed malware binary
+
+================================================================
+                      SOLUTION SUMMARY
+================================================================
+
+1. Analyzed WebServer.pcap network capture
+2. Identified unrestricted file upload vulnerability
+3. Extracted and decoded ASP.NET webshell (401.aspx)
+4. Decrypted XOR-encoded webshell commands (198 total)
+5. Found first flag part in echo command output
+6. Reconstructed base64-encoded malware (dns.exe) from 189 chunks
+7. Analyzed PE structure and extracted custom .flag section
+8. Decoded base64 string to reveal second flag part
+9. Combined both parts to form complete flag
+
+================================================================
+                         ARTIFACTS
+================================================================
+
+Webshell: /NotificationPortal/Uploads/401.aspx
+Malware Source: C:\ProgramData\dns.txt (base64)
+Malware Binary: C:\ProgramData\dns.exe (PE32+ executable)
+Flag Section: .flag (VAddr=0x4e000, RawOff=0x46600, Size=512 bytes)
+Encoded Flag Part: YmVhY29uX2k5YWtqfQ==
+
+================================================================
+
+Analysis completed: 2025-10-05
+Analyst: CTF Participant
+Challenge: EchoPulses (Dubai Police Department CTF)
+
+================================================================
