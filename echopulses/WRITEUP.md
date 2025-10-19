@@ -686,14 +686,6 @@ This forces analysts to fully investigate the entire attack chain, not just find
 
 ---
 
-**Challenge Solved:** `flag{found_command1_beacon_i9akj}` 🎉
-
-**Created by:** Dubai Police Department CTF Team
-**Solved by:** CTF Participant
-**Date:** 2025-10-05
-
----
-
 ## 📞 Questions?
 
 If anything is unclear or you want to dive deeper into any topic, feel free to ask! Happy hacking! 🚀
